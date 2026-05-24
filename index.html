@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple AI Chatbot</title>
+    <style>
+        /* Basic reset and dark theme styling matching your image */
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            width: 100%;
+            max-width: 700px;
+            display: flex;
+            flex-direction: column;
+            height: 80vh;
+        }
+        h1 {
+            font-size: 24px;
+            font-weight: 400;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        /* Chat History Area */
+        .chat-history {
+            flex-grow: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            line-height: 1.5;
+        }
+        .user-msg {
+            background-color: #2f2f2f;
+            align-self: flex-end;
+            max-width: 80%;
+        }
+        .bot-msg {
+            background-color: transparent;
+            align-self: flex-start;
+            max-width: 100%;
+        }
+        /* Search Bar Area */
+        .input-box {
+            display: flex;
+            align-items: center;
+            background-color: #212121;
+            border-radius: 30px;
+            padding: 10px 20px;
+        }
+        .icon {
+            color: #999;
+            font-size: 24px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+        input {
+            background: transparent;
+            border: none;
+            color: #ffffff;
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Where should we begin?</h1>
+        
+        <div class="chat-history" id="chat-history"></div>
+        
+        <div class="input-box">
+            <span class="icon">+</span>
+            <input type="text" id="user-input" placeholder="Ask anything" autocomplete="off" />
+        </div>
+    </div>
+
+    <script>
+        const inputField = document.getElementById('user-input');
+        const chatHistory = document.getElementById('chat-history');
+
+        async function sendMessage() {
+            const message = inputField.value.trim();
+            if (!message) return;
+
+            // 1. Show user message in the UI and clear input
+            chatHistory.innerHTML += `<div class="message user-msg">${message}</div>`;
+            inputField.value = ''; 
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+
+            try {
+                // 2. Send the message to your local Python Flask server
+                const response = await fetch('http://localhost:5000/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+                
+                const data = await response.json();
+                
+                // 3. Display the AI's response
+                if (data.reply) {
+                    // Converting newlines to <br> so formatting looks nice
+                    const formattedReply = data.reply.replace(/\n/g, '<br>');
+                    chatHistory.innerHTML += `<div class="message bot-msg">🤖 ${formattedReply}</div>`;
+                } else {
+                    chatHistory.innerHTML += `<div class="message bot-msg">⚠️ Error: ${data.error}</div>`;
+                }
+            } catch (error) {
+                chatHistory.innerHTML += `<div class="message bot-msg">⚠️ Failed to connect to local server. Is app.py running?</div>`;
+            }
+            
+            chatHistory.scrollTop = chatHistory.scrollHeight;
+        }
+
+        // Trigger send when pressing Enter
+        inputField.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                sendMessage();
+            }
+        });
+    </script>
+</body>
+</html>

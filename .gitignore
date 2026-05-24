@@ -1,0 +1,14 @@
+# Ignore virtual environments
+venv/
+env/
+
+# Ignore Python cache files
+__pycache__/
+*.pyc
+
+# Ignore environment variables and secrets (CRITICAL)
+.env
+
+# Ignore OS junk files
+.DS_Store
+Thumbs.db
